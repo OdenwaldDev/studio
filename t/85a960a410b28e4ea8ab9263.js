@@ -645,10 +645,13 @@ function hzBannerStart(home){
 function hzOrdnen(){ const home = document.getElementById('panel-home'), hello = document.getElementById('svHeute') && document.getElementById('svHello'); if(!home || !hello || hello.parentNode !== home || HZ.laeuft) return;
   // Bei Rückkehr die gesamte Startseite abgleichen, auch wenn bereits
   // kein Postfach mehr da ist. Unveränderte Sitzungen brauchen keinen Aufbau.
+  const eigenerSpieltag=()=>typeof SPT!=='undefined'&&!!SPT.C?.ich?.spieltag&&
+    typeof SVU!=='undefined'&&!!SVU?.id&&SPT.C.ich.id===SVU.id;
   if(!HZ.sichtWache){
     const pruefen=()=>{
       if(document.hidden||HZ.laeuft)return;
       if(HZ.startGesperrt!==hzKontoGesperrt()||HZ.k!==hzSicht()||
+        (HZ.k==='leitung'&&HZ.startSpieltag!==eigenerSpieltag())||
         HZ.startKonto!==(typeof SVU!=='undefined'&&SVU?.id))hzOrdnen();
     };
     for(const name of ['focus','sv-native-resume'])window.addEventListener(name,pruefen);
@@ -665,7 +668,8 @@ function hzOrdnen(){ const home = document.getElementById('panel-home'), hello =
     const weg = new Set(P.weg.concat(P.listen ? [] : HZ_LISTEN)), kinder = [...home.children].filter(x=>!x.classList.contains('hzRessorts'));
     // Die Verwaltungsberechtigung allein ist keine Spieltag-Zuständigkeit.
     if(P.k==='leitung'){
-      if(typeof SPT==='undefined'||!SPT.C?.ich?.spieltag||typeof SVU==='undefined'||!SVU?.id||SPT.C.ich.id!==SVU.id)weg.add('sptHome');
+      HZ.startSpieltag=eigenerSpieltag();
+      if(!HZ.startSpieltag)weg.add('sptHome');
       weg.add('sc2Home'); // Das persönliche Postfach enthält bereits die aktuellen Meldungen.
     }else{
       weg.add('ssHome');weg.add('zgHome');

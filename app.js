@@ -2103,7 +2103,7 @@ function openSlotPicker(i,depth){
 }
 
 /* ===== App-Modus: installierbar, offline-fest, aktualisiert sich selbst ===== */
-const APP_BUILD='beta-0.99.1315', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
+const APP_BUILD='beta-0.99.1316', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
 let _appPrompt=null, _appNew=null, _obT=null;
 function appStandalone(){ try{ return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } }
 function appPlatform(){
@@ -21520,6 +21520,7 @@ async function avUpdateFenster(id){
    Sichtbarkeit je Punkt: r:'team' (ohne Gäste) · r:'scout' · r:'admin' · ohne r = alle
    ===================================================================== */
 const SV_PATCHES=[
+  {id:'0.99.1316',v:'0.99.1316',datum:'2027-01-02',titel:'Spieltagscheckliste',kurz:'Leitung',punkte:[{t:'Bei der Rückkehr zur Übersicht prüft die App auch Änderungen deiner Spieltagszuständigkeit.'}]},
   {id:'0.99.1315',v:'0.99.1315',datum:'2027-01-02',titel:'Offene Aufgaben',kurz:'Leitung',punkte:[{t:'Erledigte Freigaben und Laufprüfungen verschwinden beim nächsten Abruf aus der Vorschau und dem Zähler.'}]},
   {id:'0.99.1314',v:'0.99.1314',datum:'2027-01-02',titel:'Jugendanfragen öffnen',kurz:'Freigaben',punkte:[{t:'Wenn die Teamrechte nicht rechtzeitig laden, bleibt die Anfrage ungelesen und du kannst sie erneut öffnen.'}]},
   {id:'0.99.1313',v:'0.99.1313',datum:'2027-01-02',titel:'Dein Kursplatz',kurz:'Fit-Inn',punkte:[{t:'Bei einer offenen Bestätigung prüft die App deinen Platz nach der Rückkehr automatisch, sobald du wieder online bist.'}]},
@@ -50816,10 +50817,13 @@ function hzBannerStart(home){
 function hzOrdnen(){ const home = document.getElementById('panel-home'), hello = document.getElementById('svHeute') && document.getElementById('svHello'); if(!home || !hello || hello.parentNode !== home || HZ.laeuft) return;
   // Bei Rückkehr die gesamte Startseite abgleichen, auch wenn bereits
   // kein Postfach mehr da ist. Unveränderte Sitzungen brauchen keinen Aufbau.
+  const eigenerSpieltag=()=>typeof SPT!=='undefined'&&!!SPT.C?.ich?.spieltag&&
+    typeof SVU!=='undefined'&&!!SVU?.id&&SPT.C.ich.id===SVU.id;
   if(!HZ.sichtWache){
     const pruefen=()=>{
       if(document.hidden||HZ.laeuft)return;
       if(HZ.startGesperrt!==hzKontoGesperrt()||HZ.k!==hzSicht()||
+        (HZ.k==='leitung'&&HZ.startSpieltag!==eigenerSpieltag())||
         HZ.startKonto!==(typeof SVU!=='undefined'&&SVU?.id))hzOrdnen();
     };
     for(const name of ['focus','sv-native-resume'])window.addEventListener(name,pruefen);
@@ -50836,7 +50840,8 @@ function hzOrdnen(){ const home = document.getElementById('panel-home'), hello =
     const weg = new Set(P.weg.concat(P.listen ? [] : HZ_LISTEN)), kinder = [...home.children].filter(x=>!x.classList.contains('hzRessorts'));
     // Die Verwaltungsberechtigung allein ist keine Spieltag-Zuständigkeit.
     if(P.k==='leitung'){
-      if(typeof SPT==='undefined'||!SPT.C?.ich?.spieltag||typeof SVU==='undefined'||!SVU?.id||SPT.C.ich.id!==SVU.id)weg.add('sptHome');
+      HZ.startSpieltag=eigenerSpieltag();
+      if(!HZ.startSpieltag)weg.add('sptHome');
       weg.add('sc2Home'); // Das persönliche Postfach enthält bereits die aktuellen Meldungen.
     }else{
       weg.add('ssHome');weg.add('zgHome');
