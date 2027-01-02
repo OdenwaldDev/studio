@@ -2103,7 +2103,7 @@ function openSlotPicker(i,depth){
 }
 
 /* ===== App-Modus: installierbar, offline-fest, aktualisiert sich selbst ===== */
-const APP_BUILD='beta-0.99.1317', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
+const APP_BUILD='beta-0.99.1318', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
 let _appPrompt=null, _appNew=null, _obT=null;
 function appStandalone(){ try{ return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } }
 function appPlatform(){
@@ -21520,6 +21520,7 @@ async function avUpdateFenster(id){
    Sichtbarkeit je Punkt: r:'team' (ohne Gäste) · r:'scout' · r:'admin' · ohne r = alle
    ===================================================================== */
 const SV_PATCHES=[
+  {id:'0.99.1318',v:'0.99.1318',datum:'2027-01-02',titel:'Alle Jahre auswählen',kurz:'Finanzen',punkte:[{t:'Mit „Alle Jahre“ behältst du die gewählten Postenarten. „Standardansicht“ setzt beide Filter zurück.'}]},
   {id:'0.99.1317',v:'0.99.1317',datum:'2027-01-02',titel:'Monate im Detail',kurz:'Finanzen',punkte:[{t:'Die Monatsansicht zeigt Beträge mit Vorzeichen und fasst Datum und Herkunft je Posten zusammen.'}]},
   {id:'0.99.1316',v:'0.99.1316',datum:'2027-01-02',titel:'Spieltagscheckliste',kurz:'Leitung',punkte:[{t:'Bei der Rückkehr zur Übersicht prüft die App auch Änderungen deiner Spieltagszuständigkeit.'}]},
   {id:'0.99.1315',v:'0.99.1315',datum:'2027-01-02',titel:'Offene Aufgaben',kurz:'Leitung',punkte:[{t:'Erledigte Freigaben und Laufprüfungen verschwinden beim nächsten Abruf aus der Vorschau und dem Zähler.'}]},
@@ -44304,7 +44305,8 @@ function fbOeffnen(check=false){
  const initialRole=rolle(),sponsoring=svDarf('sponsoring')===true;
  const valid=()=>dlg.open&&berechtigt()&&initialRole===rolle()&&sponsoring===(svDarf('sponsoring')===true);
  let d,seq=0,year='',edit=false,busy=false;
- const active=new Set(['Offen','Vertrag','Plan']);
+ const standard=['Offen','Vertrag','Plan'],arten=[...standard,'Unsicher','Bezahlt'];
+ const active=new Set(standard);
  const close=()=>dlg.close();
  const guardAction=e=>{
   if(valid()){
@@ -44424,8 +44426,8 @@ function fbOeffnen(check=false){
    <div><dt>Tiefster Stand im Plan</dt><dd>${money(low)}</dd></div>
    <div class="${low<reserve?'fbShortfall':''}"><dt>${low<reserve?'Puffer unterschritten um':'Abstand zum Puffer'}</dt><dd>${money(Math.abs(low-reserve))}</dd></div>
   </dl>`:''}
-  <details class="fbFilter" ${filterOpen?'open':''}><summary>Filter · ${year||'Alle Jahre'}</summary><div>${years.map(y=>`<button data-year="${y}" aria-pressed="${year===y}">${y}</button>`).join('')}</div>
-  <div>${['Offen','Vertrag','Plan','Unsicher','Bezahlt'].map(a=>`<button data-kind="${a}" aria-pressed="${active.has(a)}">${a}</button>`).join('')}</div><button data-reset>Standardansicht</button></details>
+  <details class="fbFilter" ${filterOpen?'open':''}><summary>Filter · ${year||'Alle Jahre'}${active.size===standard.length&&standard.every(k=>active.has(k))?'':' · '+active.size+' von '+arten.length+' Arten'}</summary><div role="group" aria-label="Jahr">${['',...years].map(y=>`<button data-year="${y}" aria-pressed="${year===y}">${y||'Alle Jahre'}</button>`).join('')}</div>
+  <div role="group" aria-label="Postenarten">${arten.map(a=>`<button data-kind="${a}" aria-pressed="${active.has(a)}">${a}</button>`).join('')}</div><button data-reset>Standardansicht</button></details>
   <h3>Monate im Detail</h3>
   ${series.map(({m,a})=>`<details data-month="${m}" ${openMonths.has(m)?'open':''}><summary>${date(m)} <b>${money(sum(a))}</b><span class="fbBars">${[1,-1].map(s=>`<i style="width:${100*Math.abs(sum(a.filter(r=>s*r.wert>0)))/peak}%"></i>`).join('')}</span></summary>
   ${a.map(r=>`<p class="fbPosting"><b lang="de">${esc(r.name)}</b><span data-flow="${r.wert<0?'aus':'ein'}">${r.wert>0?'+':''}${money(r.wert)}</span><small>${date(r.tag)} · ${esc(r.art)} · ${esc(r.quelle)}</small></p>`).join('')}
@@ -44490,11 +44492,11 @@ function fbOeffnen(check=false){
    finally{b.disabled=false}
   };
   main.querySelector('[data-reload]').onclick=()=>load();
-  main.querySelector('[data-reset]').onclick=()=>{year='';active.clear();for(const a of ['Offen','Vertrag','Plan'])active.add(a);draw()};
+  main.querySelector('[data-reset]').onclick=()=>{year='';active.clear();for(const a of standard)active.add(a);draw();main.querySelector('[data-reset]').focus({preventScroll:true})};
   for(const b of main.querySelectorAll('[data-year],[data-kind]'))b.onclick=()=>{
    const {year:y,kind:a}=b.dataset;
-   if(y)year=year===y?'':y;else if(active.has(a))active.delete(a);else active.add(a);
-   draw();main.querySelector(y?'[data-year="'+y+'"]':'[data-kind="'+a+'"]').focus({preventScroll:true});
+   if(y!==undefined)year=year===y?'':y;else if(active.has(a))active.delete(a);else active.add(a);
+   draw();main.querySelector(y!==undefined?'[data-year="'+y+'"]':'[data-kind="'+a+'"]').focus({preventScroll:true});
   };
   if(k)main.querySelector('[data-edit]').onclick=()=>{
    if(!valid()||busy)return;
