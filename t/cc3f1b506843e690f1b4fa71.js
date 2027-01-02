@@ -577,6 +577,7 @@ async function avUpdateFenster(id){
    Sichtbarkeit je Punkt: r:'team' (ohne Gäste) · r:'scout' · r:'admin' · ohne r = alle
    ===================================================================== */
 const SV_PATCHES=[
+  {id:'0.99.1317',v:'0.99.1317',datum:'2027-01-02',titel:'Monate im Detail',kurz:'Finanzen',punkte:[{t:'Die Monatsansicht zeigt Beträge mit Vorzeichen und fasst Datum und Herkunft je Posten zusammen.'}]},
   {id:'0.99.1316',v:'0.99.1316',datum:'2027-01-02',titel:'Spieltagscheckliste',kurz:'Leitung',punkte:[{t:'Bei der Rückkehr zur Übersicht prüft die App auch Änderungen deiner Spieltagszuständigkeit.'}]},
   {id:'0.99.1315',v:'0.99.1315',datum:'2027-01-02',titel:'Offene Aufgaben',kurz:'Leitung',punkte:[{t:'Erledigte Freigaben und Laufprüfungen verschwinden beim nächsten Abruf aus der Vorschau und dem Zähler.'}]},
   {id:'0.99.1314',v:'0.99.1314',datum:'2027-01-02',titel:'Jugendanfragen öffnen',kurz:'Freigaben',punkte:[{t:'Wenn die Teamrechte nicht rechtzeitig laden, bleibt die Anfrage ungelesen und du kannst sie erneut öffnen.'}]},
